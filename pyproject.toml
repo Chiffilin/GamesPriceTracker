@@ -2,12 +2,13 @@
 name = "games-price-tracker"
 version = "0.1.0"
 description = "Tracking prices in stores"
-
-readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.128.0",
     "pydantic-settings>=2.12.0",
+    "sqlalchemy>=2.0.45",
+    "sqlalchemy-orm>=1.2.10",
+    "sqlalchemy-stubs>=0.4",
     "uvicorn>=0.40.0",
 ]
 
@@ -24,11 +25,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = [
-    "E", # pycodestyle
-    "F", # pyflakes
-    "I", # isort
-    "B", # bugbear
-    "UP", # pyupgrade
+    "E", "F", "I", "B", "UP"
 ]
 ignore = ["E501"]
 
@@ -42,5 +39,6 @@ warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
 
-disable_error_code = ["misc"]
-
+mypy_path = ["src"]
+explicit_package_bases = true
+packages = ["app"]
