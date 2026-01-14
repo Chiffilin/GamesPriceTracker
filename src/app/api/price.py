@@ -1,35 +1,40 @@
-from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy.orm import Session
 
-from app.core.db import get_db
-from app.models.price import Price
 from app.repositories.price_repository import PriceRepository
 from app.services.price_tracker import PriceTrackerService
 
 router = APIRouter(prefix="/prices", tags=["prices"])
 
 
-def get_price_service(
-    db: Annotated[Session, Depends(get_db)],
+def get_service(
+    session: Session
 ) -> PriceTrackerService:
-    repo = PriceRepository(db)
-    return PriceTrackerService(repo)
+    repository = PriceRepository(session)
+    return PriceTrackerService(repository)
 
 
 @router.post("/")
-def add_price(
+async def add_price(
     game: str,
     price: float,
-    service: Annotated[PriceTrackerService, Depends(get_price_service)],
+    service: PriceTrackerService
 ) -> dict[str, str]:
     service.add_price(game, price)
     return {"status": "ok"}
 
 
 @router.get("/")
-def get_prices(
-    service: Annotated[PriceTrackerService, Depends(get_price_service)],
-) -> list[Price]:
-    return list(service.get_history())
+async def get_prices(
+    service: PriceTrackerService
+) -> list[dict[str, str | float]]:
+    history = service.get_history()
+    return [
+        {
+            "game": p.game,
+            "price": p.price,
+            "timestamp": p.created_at.isoformat(),
+        }
+        for p in history
+    ]

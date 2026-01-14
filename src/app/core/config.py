@@ -1,10 +1,16 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     app_name: str = "GamesPriceTracker"
-    debug: bool = True
-    db_url: str = "sqlite:///./games.db"
 
-    class Config:
-        env_file = ".env"
+    database_url: str = "sqlite:///./prices.db"
+    debug: bool = False
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_prefix="APP_",
+    )
+
+
+settings = Settings()

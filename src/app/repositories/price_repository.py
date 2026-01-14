@@ -10,8 +10,8 @@ class PriceRepository:
         self._session = session
 
     def add(self, price: Price) -> None:
-        self._session.add(price)
-        self._session.commit()
+        with self._session.begin():
+            self._session.add(price)
 
-    def get_all(self) -> Sequence[Price]:
+    def list(self) -> Sequence[Price]:
         return self._session.query(Price).all()
