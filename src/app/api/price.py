@@ -1,40 +1,25 @@
+from collections.abc import Sequence
 
-from fastapi import APIRouter
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends
 
-from app.repositories.price_repository import PriceRepository
+from app.api.dependencies import get_price_service
+from app.models.price import Price
+from app.schemas.price import PriceCreate, PriceRead
 from app.services.price_tracker import PriceTrackerService
 
 router = APIRouter(prefix="/prices", tags=["prices"])
 
 
-def get_service(
-    session: Session
-) -> PriceTrackerService:
-    repository = PriceRepository(session)
-    return PriceTrackerService(repository)
+@router.post("/",response_model = PriceCreate)
+def add_price(
+    data: PriceCreate,
+    service: PriceTrackerService = Depends(get_price_service)
+) -> Price:
+    return service.add_price(data)
 
 
-@router.post("/")
-async def add_price(
-    game: str,
-    price: float,
-    service: PriceTrackerService
-) -> dict[str, str]:
-    service.add_price(game, price)
-    return {"status": "ok"}
-
-
-@router.get("/")
-async def get_prices(
-    service: PriceTrackerService
-) -> list[dict[str, str | float]]:
-    history = service.get_history()
-    return [
-        {
-            "game": p.game,
-            "price": p.price,
-            "timestamp": p.created_at.isoformat(),
-        }
-        for p in history
-    ]
+@router.get("/", response_model=list[PriceRead])
+def get_prices(
+    service: PriceTrackerService = Depends(get_price_service)
+) -> Sequence[Price]:
+    return service.get_history()
