@@ -1,18 +1,43 @@
+import logging
 from collections.abc import Sequence
 
-from fastapi import HTTPException, status
-
+from app.core.exceptions import (
+    PriceCreateError,
+    PriceDeleteError,
+    PriceNotFoundError,
+    PriceReadError,
+    PriceUpdateError,
+)
 from app.models.price import Price
 from app.repositories.price_repository import PriceRepository
 from app.schemas.price import PriceCreate, PriceUpdate
 
+logger = logging.getLogger(__name__)
+
 
 class PriceTrackerService:
     def __init__(self, repository: PriceRepository) -> None:
+        """
+        Service layer for price tracking business logic.
+        """
         self._repository = repository
 
     def add_price(self, data: PriceCreate) -> Price:
-        return self._repository.create(data)
+        """
+        Add a new price entry.
+        """
+        logger.info(
+            "Adding price: game=%s, store=%s, price=%s %s",
+            data.game,
+            data.store,
+            data.price,
+            data.currency,
+        )
+        try:
+            return self._repository.create(data)
+        except Exception as err:
+            logger.exception("Failed to add price")
+            raise PriceCreateError("Failed to add price") from err
 
     def get_history(
         self,
@@ -22,31 +47,58 @@ class PriceTrackerService:
         currency: str | None = None,
         limit: int | None = None,
     ) -> Sequence[Price]:
-        return self._repository.get_all(
-            game=game,
-            store=store,
-            currency=currency,
-            limit=limit,
-        )
+        """
+        Get price history with optional filters.
+        """
+        try:
+            return self._repository.get_all(
+                game=game,
+                store=store,
+                currency=currency,
+                limit=limit,
+            )
+        except Exception as err:
+            logger.exception(
+                "Failed to fetch price history: game=%s store=%s currency=%s limit=%s",
+                game,
+                store,
+                currency,
+                limit,
+            )
+            raise PriceReadError("Failed to fetch price history") from err
 
     def update_price(self, price_id: int, data: PriceUpdate) -> Price:
-        price = self._repository.update(price_id, data)
+        """
+        Update a price entry.
+        """
+        logger.info("Updating price id=%s", price_id)
 
-        if price is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Price not found",
-            )
+        try:
+            price = self._repository.update(price_id, data)
+        except Exception as err:
+            logger.exception("Database error while updating price")
+            raise PriceUpdateError() from err
+
+        if not price:
+            logger.warning("Price not found: id=%s", price_id)
+            raise PriceNotFoundError(price_id)
 
         return price
 
     def delete_price(self, price_id: int) -> Price:
-        price = self._repository.delete(price_id)
+        """
+        Delete a price entry.
+        """
+        logger.info("Deleting price with id=%s", price_id)
 
-        if price is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Price not found",
-            )
+        try:
+            price = self._repository.delete(price_id)
+        except Exception as err:
+            logger.exception("Failed to delete price: id=%s", price_id)
+            raise PriceDeleteError(f"Failed to delete price id={price_id}") from err
+
+        if not price:
+            logger.warning("Price not found: id=%s", price_id)
+            raise PriceNotFoundError(price_id)
 
         return price

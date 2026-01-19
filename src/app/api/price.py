@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Sequence
 
 from fastapi import APIRouter, Depends, Query
@@ -7,6 +8,7 @@ from app.models.price import Price
 from app.schemas.price import PriceCreate, PriceRead, PriceUpdate
 from app.services.price_tracker import PriceTrackerService
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/prices", tags=["prices"])
 
 
@@ -15,6 +17,17 @@ def add_price(
     data: PriceCreate,
     service: PriceTrackerService = Depends(get_price_service),
 ) -> Price:
+    """
+    Create a new price record.
+
+    Args:
+        data: Price data from request body.
+        service: Injected price service.
+
+    Returns:
+        Created price.
+    """
+    logger.info("POST /prices")
     return service.add_price(data)
 
 
@@ -26,6 +39,19 @@ def get_price_history(
     limit: int | None = Query(default=None, ge=1, le=100),
     service: PriceTrackerService = Depends(get_price_service),
 ) -> Sequence[Price]:
+    """
+    Get price history.
+
+    Args:
+        game: Price data from request body.
+        store: Price data from request body.
+        currency: Price data from request body.
+        limit: Price data from request body.
+        service: Injected price service.
+
+    Returns:
+        List of price history.
+    """
     return service.get_history(
         game=game,
         store=store,
@@ -40,6 +66,17 @@ def update_price(
     data: PriceUpdate,
     service: PriceTrackerService = Depends(get_price_service),
 ) -> Price:
+    """
+    Update a price record.
+
+    Args:
+        price_id: Price data from request body.
+        data: Price data from request body.
+        service: Injected price service.
+
+    Returns:
+        Updated price.
+    """
     return service.update_price(price_id, data)
 
 

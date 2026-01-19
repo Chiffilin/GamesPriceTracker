@@ -9,9 +9,24 @@ from app.schemas.price import PriceCreate, PriceUpdate
 
 class PriceRepository:
     def __init__(self, session: Session) -> None:
+        """
+        Repository for working with Price entities.
+
+        Args:
+            session: SQLAlchemy database session.
+        """
         self._session = session
 
     def create(self, data: PriceCreate) -> Price:
+        """
+        Create and persist a new price record.
+
+        Args:
+            data: Data required to create a price.
+
+        Returns:
+            Persisted Price instance.
+        """
         db_price = Price(
             game=data.game,
             price=data.price,
@@ -31,6 +46,18 @@ class PriceRepository:
         currency: str | None = None,
         limit: int | None = None,
     ) -> Sequence[Price]:
+        """
+        Retrieve prices with optional filtering.
+
+        Args:
+            game: Filter by game name.
+            store: Filter by store.
+            currency: Filter by currency.
+            limit: Maximum number of records.
+
+        Returns:
+            List of matching Price objects.
+        """
         stmt = select(Price)
 
         if game:
@@ -54,6 +81,16 @@ class PriceRepository:
         price_id: int,
         data: PriceUpdate,
     ) -> Price | None:
+        """
+        Update a price record.
+
+        Args:
+            price_id: Price id to update.
+            data: Data required to update a price.
+
+        Returns:
+            Updated Price instance.
+        """
         stmt = select(Price).where(Price.id == price_id)
         db_price = self._session.scalar(stmt)
 
@@ -69,6 +106,15 @@ class PriceRepository:
         return db_price
 
     def delete(self, price_id: int) -> Price | None:
+        """
+        Delete a price record.
+
+        Args:
+            price_id: Price id to delete.
+
+        Returns:
+            Deleted Price instance.
+        """
         db_price = self._session.get(Price, price_id)
 
         if db_price is None:
