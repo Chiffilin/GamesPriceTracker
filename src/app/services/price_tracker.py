@@ -45,6 +45,7 @@ class PriceTrackerService:
         game: str | None = None,
         store: str | None = None,
         currency: str | None = None,
+        offset: int | None = None,
         limit: int | None = None,
     ) -> Sequence[Price]:
         """
@@ -55,6 +56,7 @@ class PriceTrackerService:
                 game=game,
                 store=store,
                 currency=currency,
+                offset=offset,
                 limit=limit,
             )
         except Exception as err:
@@ -64,6 +66,7 @@ class PriceTrackerService:
                 store,
                 currency,
                 limit,
+                offset,
             )
             raise PriceReadError("Failed to fetch price history") from err
 

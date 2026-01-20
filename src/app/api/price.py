@@ -31,11 +31,12 @@ def add_price(
     return service.add_price(data)
 
 
-@router.get("/", response_model=list[PriceRead])
+@router.get("/", response_model=list[PriceRead], status_code=200)
 def get_price_history(
     game: str | None = Query(default=None),
     store: str | None = Query(default=None),
     currency: str | None = Query(default=None),
+    offset: int = Query(0, ge=0),
     limit: int | None = Query(default=None, ge=1, le=100),
     service: PriceTrackerService = Depends(get_price_service),
 ) -> Sequence[Price]:
@@ -46,6 +47,7 @@ def get_price_history(
         game: Price data from request body.
         store: Price data from request body.
         currency: Price data from request body.
+        offset: Price data from request body.
         limit: Price data from request body.
         service: Injected price service.
 
@@ -56,6 +58,7 @@ def get_price_history(
         game=game,
         store=store,
         currency=currency,
+        offset=offset,
         limit=limit,
     )
 

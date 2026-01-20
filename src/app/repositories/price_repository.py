@@ -44,6 +44,7 @@ class PriceRepository:
         game: str | None = None,
         store: str | None = None,
         currency: str | None = None,
+        offset: int | None = None,
         limit: int | None = None,
     ) -> Sequence[Price]:
         """
@@ -54,6 +55,7 @@ class PriceRepository:
             store: Filter by store.
             currency: Filter by currency.
             limit: Maximum number of records.
+            offset: Offset for the first record.
 
         Returns:
             List of matching Price objects.
@@ -70,6 +72,9 @@ class PriceRepository:
             stmt = stmt.where(Price.currency == currency)
 
         stmt = stmt.order_by(Price.created_at.desc())
+
+        if offset:
+            stmt = stmt.offset(offset)
 
         if limit:
             stmt = stmt.limit(limit)
