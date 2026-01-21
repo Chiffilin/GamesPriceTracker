@@ -1,5 +1,4 @@
 import logging
-from collections.abc import Sequence
 
 from app.core.exceptions import (
     PriceCreateError,
@@ -47,18 +46,26 @@ class PriceTrackerService:
         currency: str | None = None,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> Sequence[Price]:
+    ) -> tuple[list[Price], int]:
         """
         Get price history with optional filters.
         """
         try:
-            return self._repository.get_all(
+            items = self._repository.get_all(
                 game=game,
                 store=store,
                 currency=currency,
                 offset=offset,
                 limit=limit,
             )
+
+            total = self._repository.count(
+                game=game,
+                store=store,
+                currency=currency,
+            )
+
+            return items, total
         except Exception as err:
             logger.exception(
                 "Failed to fetch price history: game=%s store=%s currency=%s limit=%s",

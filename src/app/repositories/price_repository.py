@@ -1,6 +1,4 @@
-from collections.abc import Sequence
-
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.price import Price
@@ -44,9 +42,9 @@ class PriceRepository:
         game: str | None = None,
         store: str | None = None,
         currency: str | None = None,
-        offset: int | None = None,
+        offset: int | None = 0,
         limit: int | None = None,
-    ) -> Sequence[Price]:
+    ) -> list[Price]:
         """
         Retrieve prices with optional filtering.
 
@@ -73,13 +71,12 @@ class PriceRepository:
 
         stmt = stmt.order_by(Price.created_at.desc())
 
-        if offset:
-            stmt = stmt.offset(offset)
+        stmt = stmt.offset(offset)
 
-        if limit:
+        if limit is not None:
             stmt = stmt.limit(limit)
 
-        return self._session.scalars(stmt).all()
+        return list(self._session.scalars(stmt).all())
 
     def update(
         self,
@@ -129,3 +126,21 @@ class PriceRepository:
         self._session.commit()
 
         return db_price
+
+    def count(
+        self,
+        *,
+        game: str | None = None,
+        store: str | None = None,
+        currency: str | None = None,
+    ) -> int:
+        stmt = select(func.count()).select_from(Price)
+
+        if game:
+            stmt = stmt.where(Price.game == game)
+        if store:
+            stmt = stmt.where(Price.store == store)
+        if currency:
+            stmt = stmt.where(Price.currency == currency)
+
+        return self._session.scalar(stmt) or 0

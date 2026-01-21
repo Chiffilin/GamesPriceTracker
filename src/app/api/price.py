@@ -1,10 +1,10 @@
 import logging
-from collections.abc import Sequence
 
 from fastapi import APIRouter, Depends, Query
 
 from app.api.dependencies import get_price_service
 from app.models.price import Price
+from app.schemas.pagination import PaginatedResponse
 from app.schemas.price import PriceCreate, PriceRead, PriceUpdate
 from app.services.price_tracker import PriceTrackerService
 
@@ -31,7 +31,7 @@ def add_price(
     return service.add_price(data)
 
 
-@router.get("/", response_model=list[PriceRead], status_code=200)
+@router.get("/", response_model=PaginatedResponse[PriceRead], status_code=200)
 def get_price_history(
     game: str | None = Query(default=None),
     store: str | None = Query(default=None),
@@ -39,7 +39,7 @@ def get_price_history(
     offset: int = Query(0, ge=0),
     limit: int | None = Query(default=None, ge=1, le=100),
     service: PriceTrackerService = Depends(get_price_service),
-) -> Sequence[Price]:
+) -> PaginatedResponse[PriceRead]:
     """
     Get price history.
 
@@ -54,10 +54,17 @@ def get_price_history(
     Returns:
         List of price history.
     """
-    return service.get_history(
+    items, total = service.get_history(
         game=game,
         store=store,
         currency=currency,
+        offset=offset,
+        limit=limit,
+    )
+
+    return PaginatedResponse(
+        items=[PriceRead.model_validate(p) for p in items],
+        total=total,
         offset=offset,
         limit=limit,
     )
