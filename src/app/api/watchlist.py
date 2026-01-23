@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.db import get_session
-from app.models.watchlist import Watchlist
 from app.schemas.watchlist import WatchlistCreate, WatchlistRead
 from app.services.watchlist import WatchlistService
 
@@ -13,14 +12,19 @@ router = APIRouter(prefix="/watchlist", tags=["Watchlist"])
 def add_game(
     data: WatchlistCreate,
     db: Session = Depends(get_session),
-) -> Watchlist:
+) -> WatchlistRead:
     service = WatchlistService(db)
-    return service.add_game(user_id=1, game=data.game)  # временно user_id=1
+    game_data = service.add_game(
+        user_id=1,
+        game=data.game,
+    )
+    return WatchlistRead.model_validate(game_data)
 
 
 @router.get("/", response_model=list[WatchlistRead])
 def get_my_watchlist(
     db: Session = Depends(get_session),
-) -> list[Watchlist]:
+) -> list[WatchlistRead]:
     service = WatchlistService(db)
-    return service.get_user_watchlist(user_id=1)
+    game_list = service.get_user_watchlist(user_id=1)
+    return list(map(WatchlistRead.model_validate, game_list))

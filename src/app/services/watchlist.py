@@ -8,7 +8,10 @@ class WatchlistService:
         self.db = db
 
     def add_game(self, user_id: int, game: str) -> Watchlist:
-        watch = Watchlist(user_id=user_id, game=game)
+        watch = Watchlist(
+            user_id=user_id,
+            game=game,
+        )
         self.db.add(watch)
         self.db.commit()
         self.db.refresh(watch)
