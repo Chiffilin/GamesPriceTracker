@@ -37,7 +37,7 @@ def get_price_history(
     store: str | None = Query(default=None),
     currency: str | None = Query(default=None),
     offset: int = Query(0, ge=0),
-    limit: int | None = Query(default=None, ge=1, le=100),
+    limit: int = Query(default=10, ge=1, le=100),
     service: PriceTrackerService = Depends(get_price_service),
 ) -> PaginatedResponse[PriceRead]:
     """

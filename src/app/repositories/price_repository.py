@@ -43,7 +43,7 @@ class PriceRepository:
         store: str | None = None,
         currency: str | None = None,
         offset: int | None = 0,
-        limit: int | None = None,
+        limit: int = 10,
     ) -> list[Price]:
         """
         Retrieve prices with optional filtering.

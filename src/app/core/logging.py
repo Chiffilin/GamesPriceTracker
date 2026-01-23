@@ -11,4 +11,4 @@ def setup_logging() -> None:
     )
     # Reduce SQLAlchemy verbosity
     logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
-    logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
+    logging.getLogger("unicorn.access").setLevel(logging.WARNING)

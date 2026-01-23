@@ -45,7 +45,7 @@ class PriceTrackerService:
         store: str | None = None,
         currency: str | None = None,
         offset: int | None = None,
-        limit: int | None = None,
+        limit: int = 10,
     ) -> tuple[list[Price], int]:
         """
         Get price history with optional filters.
