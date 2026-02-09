@@ -1,25 +1,30 @@
 import logging
 
-from fastapi import Request, status
+from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from app.core.exceptions import PriceNotFoundError, PriceServiceError
+from app.core.exceptions.base import BusinessError
 
 logger = logging.getLogger(__name__)
 
 
-async def price_not_found_handler(request: Request, exc: Exception) -> JSONResponse:
-    if isinstance(exc, PriceNotFoundError):
-        return JSONResponse(status_code=404, content={"detail": str(exc)})
+async def business_error_handler(
+    request: Request,
+    exc: BusinessError,
+) -> JSONResponse:
+    if isinstance(exc, BusinessError):
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "detail": exc.detail,
+                "error_code": exc.error_code,
+            },
+        )
 
-    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
-
-
-async def price_service_error_handler(request: Request, exc: Exception) -> JSONResponse:
-    if isinstance(exc, PriceServiceError):
-        return JSONResponse(status_code=400, content={"detail": str(exc)})
-
-    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error", "error_code": "INTERNAL_ERROR"},
+    )
 
 
 async def unhandled_exception_handler(
@@ -33,6 +38,9 @@ async def unhandled_exception_handler(
     )
 
     return JSONResponse(
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={"detail": "Internal server error"},
+        status_code=500,
+        content={
+            "detail": "Internal server error",
+            "error_code": "INTERNAL_ERROR",
+        },
     )

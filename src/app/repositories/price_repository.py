@@ -1,6 +1,8 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.exceptions.game import GameNotFoundError
+from app.models.game import Game
 from app.models.price import Price
 from app.schemas.price import PriceCreate, PriceUpdate
 
@@ -25,25 +27,29 @@ class PriceRepository:
         Returns:
             Persisted Price instance.
         """
-        db_price = Price(
-            game=data.game,
-            price=data.price,
-            currency=data.currency,
+        game = self._session.get(Game, data.game_id)
+        if not game:
+            raise GameNotFoundError(data.game_id)
+
+        price = Price(
+            game_id=data.game_id,
             store=data.store,
+            value=data.value,
         )
-        self._session.add(db_price)
+
+        self._session.add(price)
         self._session.commit()
-        self._session.refresh(db_price)
-        return db_price
+        self._session.refresh(price)
+        return price
 
     def get_all(
         self,
         *,
-        game: str | None = None,
+        game_id: int | None = None,
         store: str | None = None,
-        currency: str | None = None,
+        value: float | None = None,
         offset: int | None = 0,
-        limit: int = 10,
+        limit: int = 1,
     ) -> list[Price]:
         """
         Retrieve prices with optional filtering.
@@ -57,17 +63,22 @@ class PriceRepository:
 
         Returns:
             List of matching Price objects.
+            :param limit:
+            :param offset:
+            :param value:
+            :param store:
+            :param game_id:
         """
         stmt = select(Price)
 
-        if game:
-            stmt = stmt.where(Price.game == game)
+        if game_id:
+            stmt = stmt.where(Price.game_id == game_id)
 
         if store:
             stmt = stmt.where(Price.store == store)
 
-        if currency:
-            stmt = stmt.where(Price.currency == currency)
+        if value:
+            stmt = stmt.where(Price.value == value)
 
         stmt = stmt.order_by(Price.created_at.desc())
 
@@ -130,17 +141,29 @@ class PriceRepository:
     def count(
         self,
         *,
-        game: str | None = None,
+        game_id: int | None = None,
         store: str | None = None,
-        currency: str | None = None,
+        value: float | None = None,
     ) -> int:
         stmt = select(func.count()).select_from(Price)
 
-        if game:
-            stmt = stmt.where(Price.game == game)
+        if game_id:
+            stmt = stmt.where(Price.game == game_id)
         if store:
             stmt = stmt.where(Price.store == store)
-        if currency:
-            stmt = stmt.where(Price.currency == currency)
+        if value:
+            stmt = stmt.where(Price.value == value)
 
         return self._session.scalar(stmt) or 0
+
+    def get_last_for_game_store(self, game_id: int, store: str) -> Price | None:
+        stmt = (
+            select(Price)
+            .where(
+                Price.game_id == game_id,
+                Price.store == store,
+            )
+            .order_by(Price.created_at.desc())
+            .limit(1)
+        )
+        return self._session.execute(stmt).scalar_one_or_none()

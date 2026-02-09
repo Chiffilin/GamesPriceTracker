@@ -1,28 +1,18 @@
-from sqlalchemy import DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
-from app.models.user import User
 
 
 class Watchlist(Base):
-    __tablename__ = "watch_lists"
+    __tablename__ = "watchlist"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
 
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
-    user: Mapped["User"] = relationship("User", back_populates="watchlist")
+    user_id = mapped_column(ForeignKey("users.id"))
+    game_id = mapped_column(ForeignKey("games.id"))
 
-    game: Mapped[str] = mapped_column(String, nullable=False)
+    user = relationship("User", back_populates="watchlist")
+    game = relationship("Game", back_populates="watchlist_items")
 
-    created_at: Mapped[DateTime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        nullable=False,
-    )
-    updated_at: Mapped[DateTime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        onupdate=func.now(),
-        nullable=False,
-    )
+    __table_args__ = (UniqueConstraint("user_id", "game_id"),)

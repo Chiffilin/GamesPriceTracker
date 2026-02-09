@@ -9,6 +9,8 @@ repos:
           - fastapi
           - pydantic-settings
           - sqlalchemy
+          - types-passlib
+          - types-python-jose
 
   - repo: https://github.com/charliermarsh/ruff-pre-commit
     rev: v0.14.11

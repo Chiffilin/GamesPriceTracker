@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 
 from app.api.dependencies import get_price_service
 from app.models.price import Price
@@ -9,10 +9,10 @@ from app.schemas.price import PriceCreate, PriceRead, PriceUpdate
 from app.services.price_tracker import PriceTrackerService
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/prices", tags=["prices"])
+router = APIRouter(prefix="/prices", tags=["Prices"])
 
 
-@router.post("/", response_model=PriceRead, status_code=201)
+@router.post("/", response_model=PriceRead, status_code=status.HTTP_201_CREATED)
 def add_price(
     data: PriceCreate,
     service: PriceTrackerService = Depends(get_price_service),
@@ -31,11 +31,11 @@ def add_price(
     return service.add_price(data)
 
 
-@router.get("/", response_model=PaginatedResponse[PriceRead], status_code=200)
+@router.get("/", response_model=PaginatedResponse[PriceRead], status_code=status.HTTP_200_OK)
 def get_price_history(
-    game: str | None = Query(default=None),
+    game_id: int | None = Query(default=None),
     store: str | None = Query(default=None),
-    currency: str | None = Query(default=None),
+    value: float | None = Query(default=None),
     offset: int = Query(0, ge=0),
     limit: int = Query(default=10, ge=1, le=100),
     service: PriceTrackerService = Depends(get_price_service),
@@ -44,9 +44,9 @@ def get_price_history(
     Get price history.
 
     Args:
-        game: Price data from request body.
+        game_id: Price data from request body.
         store: Price data from request body.
-        currency: Price data from request body.
+        value: Price data from request body.
         offset: Price data from request body.
         limit: Price data from request body.
         service: Injected price service.
@@ -55,9 +55,9 @@ def get_price_history(
         List of price history.
     """
     items, total = service.get_history(
-        game=game,
+        game_id=game_id,
         store=store,
-        currency=currency,
+        value=value,
         offset=offset,
         limit=limit,
     )
@@ -70,7 +70,7 @@ def get_price_history(
     )
 
 
-@router.patch("/{price_id}", response_model=PriceRead, status_code=200)
+@router.patch("/{price_id}", response_model=PriceRead, status_code=status.HTTP_200_OK)
 def update_price(
     price_id: int,
     data: PriceUpdate,
@@ -90,7 +90,7 @@ def update_price(
     return service.update_price(price_id, data)
 
 
-@router.delete("/{price_id}", response_model=PriceRead, status_code=200)
+@router.delete("/{price_id}", response_model=PriceRead, status_code=status.HTTP_200_OK)
 def delete_price(
     price_id: int,
     service: PriceTrackerService = Depends(get_price_service),

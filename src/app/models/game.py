@@ -1,5 +1,7 @@
-from sqlalchemy import DateTime, Integer, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+# app/models/game.py
+
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
 
@@ -7,11 +9,19 @@ from app.models.base import Base
 class Game(Base):
     __tablename__ = "games"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    steam_app_id: Mapped[int] = mapped_column(Integer, unique=True, nullable=False)
-    title: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
 
-    created_at: Mapped[DateTime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+    watchlist_items = relationship("Watchlist", back_populates="game")
+    prices = relationship(
+        "Price",
+        back_populates="game",
+        cascade="all, delete-orphan",
+        order_by="desc(Price.created_at)",
     )
-    updated_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), onupdate=func.now())
+
+    @property
+    def last_price(self) -> float | None:
+        if not self.prices:
+            return None
+        return float(self.prices[0].value)

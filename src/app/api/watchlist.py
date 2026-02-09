@@ -1,30 +1,42 @@
-from fastapi import APIRouter, Depends
+from collections.abc import Sequence
+
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.core.db import get_session
-from app.schemas.watchlist import WatchlistCreate, WatchlistRead
+from app.core.deps import get_current_user
+from app.models.user import User
+from app.models.watchlist import Watchlist
+from app.schemas.watchlist import WatchlistAdd, WatchlistRead
 from app.services.watchlist import WatchlistService
 
 router = APIRouter(prefix="/watchlist", tags=["Watchlist"])
 
 
-@router.post("/", response_model=WatchlistRead)
-def add_game(
-    data: WatchlistCreate,
+@router.post("", response_model=WatchlistRead, status_code=status.HTTP_201_CREATED)
+def add_to_watchlist(
+    data: WatchlistAdd,
     db: Session = Depends(get_session),
-) -> WatchlistRead:
+    user: User = Depends(get_current_user),
+) -> Watchlist:
     service = WatchlistService(db)
-    game_data = service.add_game(
-        user_id=1,
-        game=data.game,
-    )
-    return WatchlistRead.model_validate(game_data)
+    return service.add_game(user, data.game_id)
 
 
-@router.get("/", response_model=list[WatchlistRead])
-def get_my_watchlist(
+@router.get("", response_model=Sequence[WatchlistRead], status_code=status.HTTP_200_OK)
+def get_watchlist(
     db: Session = Depends(get_session),
-) -> list[WatchlistRead]:
+    user: User = Depends(get_current_user),
+) -> Sequence[Watchlist]:
     service = WatchlistService(db)
-    game_list = service.get_user_watchlist(user_id=1)
-    return list(map(WatchlistRead.model_validate, game_list))
+    return service.get_all(user)
+
+
+@router.delete("/{game_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_from_watchlist(
+    game_id: int,
+    db: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> None:
+    service = WatchlistService(db)
+    service.remove(user, game_id)

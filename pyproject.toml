@@ -8,6 +8,15 @@ dependencies = [
     "pydantic-settings>=2.12.0",
     "uvicorn>=0.40.0",
     "sqlalchemy>=2.0.0",
+    "email-validator>=2.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "python-jose[cryptography]>=3.5.0",
+    "argon2-cffi>=25.1.0",
+    "types-pyyaml>=6.0.12.20250915",
+    "python-multipart>=0.0.22",
+    "types-passlib>=1.7.7.20250602",
+    "types-python-jose>=3.5.0.20250531",
+    "pip>=26.0.1",
 ]
 
 [dependency-groups]
@@ -39,6 +48,12 @@ warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
 
+
+
 mypy_path = ["src"]
 explicit_package_bases = true
 packages = ["app"]
+
+[tool.poetry.group.dev.dependencies]
+types-passlib = "*"
+types-python-jose = "*"
