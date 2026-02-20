@@ -20,6 +20,10 @@ class GameService:
         game = Game(
             id=data.id,
             title=data.title,
+            external_id=data.external_id,
+            last_discount_percent=data.last_discount_percent,
+            last_price=data.last_price,
+            currency=data.currency,
         )
 
         self.db.add(game)

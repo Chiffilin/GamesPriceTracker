@@ -4,14 +4,15 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import auth, game, price, watchlist
 from app.api.exception_handlers import (
     business_error_handler,
     unhandled_exception_handler,
 )
+from app.api.v1 import api_router
 from app.core.db import init_db
 from app.core.exceptions.base import BusinessError
 from app.core.logging import setup_logging
+from app.workers.scheduler import start_scheduler
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -21,21 +22,22 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.info("Application startup")
     init_db()
+    start_scheduler()
     yield
     logger.info("Application shutdown")
 
 
 app = FastAPI(
-    title="GamesPriceTracker",
+    title="GamesPriceTracker API",
+    description="Steam game price tracking system with automatic parsing",
+    version="1.0.0",
     lifespan=lifespan,
 )
 app.add_exception_handler(BusinessError, business_error_handler)  # type: ignore[arg-type]
 app.add_exception_handler(Exception, unhandled_exception_handler)
 
-app.include_router(price.router)
-app.include_router(watchlist.router)
-app.include_router(auth.router)
-app.include_router(game.router)
+# API v1
+app.include_router(api_router, prefix="/api/v1")
 
 
 @app.get("/health")

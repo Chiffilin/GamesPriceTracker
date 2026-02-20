@@ -1,11 +1,11 @@
-# infrastructure/steam/parser.py
+# integrations/steam/parser.py
 
 from collections.abc import Iterable
 from decimal import Decimal
 
-from app.domain.dto.parsed_game import ParsedGame
-from app.infrastructure.parsers.base import BaseParser
-from app.infrastructure.parsers.steam.client import SteamClient
+from app.integrations.parsers.base import BaseParser
+from app.integrations.parsers.steam.client import SteamClient
+from app.schemas.dto.parsed_game import ParsedGame
 
 
 class SteamParser(BaseParser):
@@ -32,7 +32,7 @@ class SteamParser(BaseParser):
             url=f"https://store.steampowered.com/app/{app_id}",
         )
 
-    # --- для storesearch ---
+    # --- for storesearch ---
     def parse(self) -> Iterable[ParsedGame]:
         response = self.client.fetch_games()
         items = response.get("items", [])
@@ -54,7 +54,7 @@ class SteamParser(BaseParser):
                 currency=currency,
             )
 
-    # --- для обновления конкретной игры ---
+    # --- for updating specific game ---
     def parse_single(self, app_id: int | str) -> ParsedGame | None:
         app_id = str(app_id).strip()
 
@@ -66,7 +66,7 @@ class SteamParser(BaseParser):
 
         data = app_data["data"]
 
-        # Бесплатная игра
+        # Free game
         if data.get("is_free"):
             return self._build_domain(
                 app_id=app_id,

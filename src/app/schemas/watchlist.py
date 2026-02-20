@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.schemas.game import GameRead
 
@@ -10,7 +10,7 @@ class WatchlistBase(BaseModel):
 
 
 class WatchlistAdd(WatchlistBase):
-    game_id: int
+    steam_app_id: str = Field(..., description="Steam App ID (external_id)")
 
 
 class WatchlistRead(WatchlistBase):

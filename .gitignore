@@ -2,9 +2,14 @@
 __pycache__/
 *.py[cod]
 *.so
+*.egg-info/
+dist/
+build/
 
 # Virtual environments
 .venv/
+venv/
+env/
 .env
 
 # uv
@@ -17,9 +22,17 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Database
 *.db
+*.db-journal
 
 # Test & cache
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log

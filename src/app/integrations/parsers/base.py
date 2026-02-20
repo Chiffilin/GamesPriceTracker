@@ -1,8 +1,8 @@
-# infrastructure/parsers/base.py
+# integrations/parsers/base.py
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 
-from app.domain.dto.parsed_game import ParsedGame
+from app.schemas.dto.parsed_game import ParsedGame
 
 
 class BaseParser(ABC):

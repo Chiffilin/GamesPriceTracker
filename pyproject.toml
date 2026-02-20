@@ -18,6 +18,8 @@ dependencies = [
     "types-python-jose>=3.5.0.20250531",
     "pip>=26.0.1",
     "httpx>=0.28.1",
+    "apscheduler>=3.11.2",
+    "alembic>=1.18.4",
 ]
 
 [dependency-groups]

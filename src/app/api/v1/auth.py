@@ -7,7 +7,7 @@ from app.schemas.auth import TokenResponse
 from app.schemas.user import UserCreate
 from app.services.auth import AuthService
 
-router = APIRouter(prefix="/auth", tags=["Auth"])
+router = APIRouter()
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)

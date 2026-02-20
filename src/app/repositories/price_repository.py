@@ -55,34 +55,30 @@ class PriceRepository:
         Retrieve prices with optional filtering.
 
         Args:
-            game: Filter by game name.
+            game_id: Filter by game ID.
             store: Filter by store.
-            currency: Filter by currency.
-            limit: Maximum number of records.
+            value: Filter by price value.
             offset: Offset for the first record.
+            limit: Maximum number of records.
 
         Returns:
             List of matching Price objects.
-            :param limit:
-            :param offset:
-            :param value:
-            :param store:
-            :param game_id:
         """
         stmt = select(Price)
 
-        if game_id:
+        if game_id is not None:
             stmt = stmt.where(Price.game_id == game_id)
 
-        if store:
+        if store is not None:
             stmt = stmt.where(Price.store == store)
 
-        if value:
+        if value is not None:
             stmt = stmt.where(Price.value == value)
 
         stmt = stmt.order_by(Price.created_at.desc())
 
-        stmt = stmt.offset(offset)
+        if offset:
+            stmt = stmt.offset(offset)
 
         if limit is not None:
             stmt = stmt.limit(limit)
@@ -147,11 +143,11 @@ class PriceRepository:
     ) -> int:
         stmt = select(func.count()).select_from(Price)
 
-        if game_id:
-            stmt = stmt.where(Price.game == game_id)
-        if store:
+        if game_id is not None:
+            stmt = stmt.where(Price.game_id == game_id)
+        if store is not None:
             stmt = stmt.where(Price.store == store)
-        if value:
+        if value is not None:
             stmt = stmt.where(Price.value == value)
 
         return self._session.scalar(stmt) or 0

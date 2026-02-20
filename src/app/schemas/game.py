@@ -10,7 +10,11 @@ class GameCreate(BaseModel):
 class GameRead(BaseModel):
     id: int
     title: str
-    last_price: float | None
+
+    external_id: str  # Game ID in Steam
+    last_discount_percent: int = 0  # Last known discount
+    last_price: float = 0.0  # Last price
+    currency: str = "USD"  # Currency
 
     class Config:
         from_attributes = True

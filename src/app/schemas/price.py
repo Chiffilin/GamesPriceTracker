@@ -19,7 +19,7 @@ class PriceUpdate(BaseModel):
 
 class PriceRead(PriceBase):
     id: int
-
+    game_id: int
     created_at: datetime
 
     class Config:
