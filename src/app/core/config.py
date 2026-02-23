@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{DATA_DIR}/prices.db"
     debug: bool = False
 
+    # Telegram settings
+    telegram_bot_token: str | None = None
+    telegram_chat_id: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_prefix="APP_",

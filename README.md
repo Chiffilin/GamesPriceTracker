@@ -141,6 +141,7 @@ curl -X POST "http://localhost:8000/api/v1/watchlist" \
 **Documentation:**
 - 📖 [Detailed guide](USAGE.md)
 - 💡 [API request examples](EXAMPLES.md)
+- 📱 [Telegram notifications setup](TELEGRAM.md)
 - 🤝 [How to contribute](CONTRIBUTING.md)
 - 📝 [Changelog](CHANGELOG.md)
 
@@ -180,9 +181,10 @@ All improvements are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md)
 ## 📝 Roadmap
 
 - [x] Docker containerization
+- [x] Telegram notifications
 - [ ] Support for other stores (Epic Games, GOG)
 - [ ] Target price setting
-- [ ] Email/Telegram notifications
+- [ ] Email notifications
 - [ ] Steam request caching
 - [ ] Extended testing
 
