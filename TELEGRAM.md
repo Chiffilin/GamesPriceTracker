@@ -1,6 +1,6 @@
 # 📱 Telegram Notifications Setup
 
-Guide to configure Telegram notifications for price alerts.
+Guide to configure personal Telegram notifications for price alerts.
 
 ## 🤖 Step 1: Create Telegram Bot
 
@@ -11,28 +11,24 @@ Guide to configure Telegram notifications for price alerts.
    - Choose username (e.g., "gamespricetracker_bot")
 4. Copy the **bot token** (looks like: `123456789:ABCdefGHIjklMNOpqrsTUVwxyz`)
 
-## 💬 Step 2: Get Chat ID
+## 💬 Step 2: Get Your Chat ID
 
-### Option 1: Personal notifications
 1. Search for your bot in Telegram
 2. Send `/start` to your bot
 3. Open in browser: `https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates`
 4. Find `"chat":{"id":123456789}` - this is your chat ID
 
-### Option 2: Group notifications
-1. Create a Telegram group
-2. Add your bot to the group
-3. Send a message in the group
-4. Open: `https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates`
-5. Find `"chat":{"id":-123456789}` - this is your group chat ID (negative number)
+**Or use helper script:**
+```bash
+python get_chat_id.py YOUR_BOT_TOKEN
+```
 
-## ⚙️ Step 3: Configure Application
+## ⚙️ Step 3: Configure Bot Token
 
-Add to `.env` file:
+Add bot token to `.env` file:
 
 ```env
 APP_TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrsTUVwxyz
-APP_TELEGRAM_CHAT_ID=123456789
 ```
 
 Or in `docker-compose.yml`:
@@ -40,12 +36,25 @@ Or in `docker-compose.yml`:
 ```yaml
 environment:
   - APP_TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrsTUVwxyz
-  - APP_TELEGRAM_CHAT_ID=123456789
 ```
 
-## 🧪 Step 4: Test
+## 🔗 Step 4: Bind Your Chat ID
 
-Restart the application and add a game to watchlist. When price changes, you'll receive a Telegram notification!
+Each user must bind their Telegram chat ID to receive notifications:
+
+```bash
+# Login first
+curl -X POST "http://localhost:8000/api/v1/auth/login" \
+  -d "username=user@example.com&password=password123"
+
+# Bind Telegram chat ID
+curl -X POST "http://localhost:8000/api/v1/user/telegram/bind?chat_id=YOUR_CHAT_ID" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+## 🧪 Step 5: Test
+
+Add a game to watchlist. When price changes, you'll receive a personal Telegram notification!
 
 ## 📝 Message Format
 
@@ -58,23 +67,38 @@ Counter-Strike: Global Offensive now has 50% discount!
 New price: 299.00 UAH
 ```
 
+## 🔧 API Endpoints
+
+### Bind Telegram
+```bash
+POST /api/v1/user/telegram/bind?chat_id=YOUR_CHAT_ID
+```
+
+### Unbind Telegram
+```bash
+DELETE /api/v1/user/telegram/unbind
+```
+
 ## 🔧 Troubleshooting
 
 ### Bot not sending messages
-- Check bot token is correct
+- Check bot token is correct in `.env`
 - Ensure you sent `/start` to the bot
-- Verify chat ID is correct
+- Verify chat ID is bound to your account
 
 ### "Forbidden: bot was blocked by the user"
 - Unblock the bot in Telegram
 - Send `/start` again
+- Re-bind chat ID
 
-### "Chat not found"
-- Double-check chat ID
-- For groups, make sure bot is still a member
+### Not receiving notifications
+- Check if you have games in watchlist
+- Verify telegram_chat_id is set: check `/api/v1/user/telegram/bind`
+- Wait for price check (every 12 hours)
 
 ## 🔒 Security
 
 - Never commit `.env` file with real tokens
 - Keep bot token secret
-- Use environment variables in production
+- Each user has their own chat ID
+- Notifications sent only to users with games in watchlist

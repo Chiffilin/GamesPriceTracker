@@ -17,17 +17,20 @@ class TelegramChannel(NotificationChannel):
             self.bot = Bot(token=settings.telegram_bot_token)
 
     def send(self, notification: Notification) -> None:
-        if not self.bot or not settings.telegram_chat_id:
-            logger.warning("Telegram not configured, skipping notification")
+        if not self.bot:
+            logger.warning("Telegram bot not configured, skipping notification")
+            return
+
+        # Get user's telegram chat_id
+        if not notification.user or not notification.user.telegram_chat_id:
+            logger.warning(f"User {notification.user_id} has no telegram_chat_id, skipping")
             return
 
         try:
-            # Get user's telegram chat_id from notification or use default
-            chat_id = settings.telegram_chat_id
-
+            chat_id = notification.user.telegram_chat_id
             message = self._format_message(notification)
             self.bot.send_message(chat_id=chat_id, text=message, parse_mode="HTML")
-            logger.info(f"Telegram notification sent: {notification.id}")
+            logger.info(f"Telegram notification sent to user {notification.user_id}")
         except TelegramError as e:
             logger.error(f"Failed to send Telegram notification: {e}")
             raise

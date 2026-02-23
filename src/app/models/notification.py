@@ -1,7 +1,7 @@
 import enum
 
-from sqlalchemy import Column
-from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import Column, ForeignKey
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql.sqltypes import DateTime, Enum, Integer, String, Text
 
 from app.models.base import Base
@@ -29,3 +29,6 @@ class Notification(Base):
     retry_count = Column(Integer, default=0)
 
     sent_at = Column(DateTime, nullable=True)
+
+    # Relationships
+    user = relationship("User", foreign_keys=[user_id])
