@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: gamespricetracker
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_APP_NAME=GamesPriceTracker
+      - APP_DEBUG=false
+      - APP_DATABASE_URL=sqlite:///./data/prices.db
+      - APP_SECRET_KEY=${APP_SECRET_KEY:-change-me-in-production}
+      - APP_ACCESS_TOKEN_EXPIRE_MINUTES=30
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

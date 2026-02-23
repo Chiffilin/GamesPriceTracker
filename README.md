@@ -25,9 +25,26 @@ Steam game price tracking system with discount notifications.
 
 ## 📦 Installation
 
+### Using Docker (Recommended)
+
 ```bash
 # Clone repository
-git clone https://github.com/YOUR_USERNAME/GamesPriceTracker.git
+git clone https://github.com/chiffilin/GamesPriceTracker.git
+cd GamesPriceTracker
+
+# Start with Docker Compose
+docker-compose up -d
+```
+
+API will be available at: http://localhost:8000
+
+See [DOCKER.md](DOCKER.md) for detailed Docker instructions.
+
+### Manual Installation
+
+```bash
+# Clone repository
+git clone https://github.com/chiffilin/GamesPriceTracker.git
 cd GamesPriceTracker
 
 # Install dependencies (using uv)
@@ -147,6 +164,7 @@ All improvements are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## 📝 Roadmap
 
+- [x] Docker containerization
 - [ ] Support for other stores (Epic Games, GOG)
 - [ ] Target price setting
 - [ ] Email/Telegram notifications
