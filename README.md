@@ -23,6 +23,21 @@ Steam game price tracking system with discount notifications.
 - **APScheduler** - background tasks
 - **Pydantic** - data validation
 
+## 🚀 Quick Start with Docker
+
+```bash
+# Clone and run
+git clone https://github.com/chiffilin/GamesPriceTracker.git
+cd GamesPriceTracker
+docker-compose up -d
+
+# Check status
+curl http://localhost:8000/health
+```
+
+✅ API running at: http://localhost:8000
+📚 Documentation: http://localhost:8000/docs
+
 ## 📦 Installation
 
 ### Using Docker (Recommended)
@@ -169,7 +184,6 @@ All improvements are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md)
 - [ ] Target price setting
 - [ ] Email/Telegram notifications
 - [ ] Steam request caching
-- [ ] Docker containerization
 - [ ] Extended testing
 
 ## 📄 License
