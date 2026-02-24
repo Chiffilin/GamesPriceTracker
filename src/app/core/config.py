@@ -13,9 +13,13 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{DATA_DIR}/prices.db"
     debug: bool = False
 
+    # Security settings
+    secret_key: str = "change-me-in-production-use-openssl-rand-hex-32"
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+
     # Telegram settings
     telegram_bot_token: str | None = None
-    telegram_chat_id: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

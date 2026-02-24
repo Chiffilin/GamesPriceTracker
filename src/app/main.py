@@ -41,5 +41,23 @@ app.include_router(api_router, prefix="/api/v1")
 
 
 @app.get("/health")
-async def health_check() -> dict[str, str]:
-    return {"status": "ok"}
+async def health_check() -> dict[str, str | bool]:
+    """Health check endpoint with basic status information."""
+    from sqlalchemy import text
+
+    from app.core.db import SessionLocal
+
+    db_healthy = False
+    try:
+        # Check database connection
+        session = SessionLocal()
+        session.execute(text("SELECT 1"))
+        session.close()
+        db_healthy = True
+    except Exception:
+        pass
+
+    return {
+        "status": "ok" if db_healthy else "degraded",
+        "database": db_healthy,
+    }

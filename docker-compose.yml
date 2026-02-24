@@ -11,7 +11,9 @@ services:
       - APP_DEBUG=false
       - APP_DATABASE_URL=sqlite:///./data/prices.db
       - APP_SECRET_KEY=${APP_SECRET_KEY:-change-me-in-production}
+      - APP_ALGORITHM=HS256
       - APP_ACCESS_TOKEN_EXPIRE_MINUTES=30
+      - APP_TELEGRAM_BOT_TOKEN=${APP_TELEGRAM_BOT_TOKEN:-}
     volumes:
       - ./data:/app/data
     restart: unless-stopped
