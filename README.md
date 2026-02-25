@@ -51,10 +51,6 @@ cd GamesPriceTracker
 docker-compose up -d
 ```
 
-API will be available at: http://localhost:8000
-
-See [DOCKER.md](DOCKER.md) for detailed Docker instructions.
-
 ### Manual Installation
 
 ```bash
@@ -74,9 +70,32 @@ pip install -e .
 Create `.env` file:
 
 ```env
-APP_DATABASE_URL=sqlite:///./prices.db
+# Application
+APP_DATABASE_URL=sqlite:///./data/prices.db
 APP_DEBUG=false
+
+# Security (generate with: openssl rand -hex 32)
+APP_SECRET_KEY=your-secret-key-here
+APP_ALGORITHM=HS256
+APP_ACCESS_TOKEN_EXPIRE_MINUTES=30
+
+# Telegram (optional)
+APP_TELEGRAM_BOT_TOKEN=your-bot-token-here
 ```
+
+## 📱 Telegram Notifications
+
+1. Create bot via [@BotFather](https://t.me/botfather)
+2. Get your chat ID: send `/start` to bot, then visit:
+   ```
+   https://api.telegram.org/bot<YOUR_TOKEN>/getUpdates
+   ```
+3. Add bot token to `.env`
+4. Bind your chat ID via API:
+   ```bash
+   curl -X POST "http://localhost:8000/api/v1/user/telegram/bind?chat_id=YOUR_CHAT_ID" \
+     -H "Authorization: Bearer YOUR_TOKEN"
+   ```
 
 ## 🏃 Running
 
@@ -139,9 +158,6 @@ curl -X POST "http://localhost:8000/api/v1/watchlist" \
 - Elden Ring: `1245620`
 
 **Documentation:**
-- 📖 [Detailed guide](USAGE.md)
-- 💡 [API request examples](EXAMPLES.md)
-- 📱 [Telegram notifications setup](TELEGRAM.md)
 - 🤝 [How to contribute](CONTRIBUTING.md)
 - 📝 [Changelog](CHANGELOG.md)
 
