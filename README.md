@@ -158,8 +158,9 @@ curl -X POST "http://localhost:8000/api/v1/watchlist" \
 - Elden Ring: `1245620`
 
 **Documentation:**
-- 🤝 [How to contribute](CONTRIBUTING.md)
-- 📝 [Changelog](CHANGELOG.md)
+- 🤝 [How to contribute](docs/CONTRIBUTING.md)
+- 📝 [Changelog](docs/CHANGELOG.md)
+- ⚠️ [Error codes reference](docs/ERROR_CODES.md)
 
 ## 🏗 Architecture
 
